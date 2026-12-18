@@ -1,3 +1,11 @@
+---
+name: Loom
+title: Coding agents I can manage from anywhere
+summary: I use Electron, React and React Native to start coding tasks on my Mac, switch between AI providers and review changes from my phone or browser.
+stack: TypeScript · Electron · TanStack Start · Expo · NestJS · PostgreSQL
+outcome: Loom runs agents from five harnesses through one worker on macOS. I can follow and review their work from the web, Android or another desktop. About 360 commits over two months (5 October to 27 November 2026) took it from an empty repository to signed macOS releases, an Android build and an on-demand release pipeline.
+---
+
 ## The problem
 
 Coding agents are good at long-running work, but they run in a terminal on one machine. If I start a task at my desk, I can’t check on it, answer a question or review the result from my phone. Hosted agent services solve that, but they need my repositories and provider credentials in someone else’s cloud.
