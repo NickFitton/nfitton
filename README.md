@@ -48,3 +48,10 @@ The site uses Astro 7 and content loaders configured in `src/content.config.ts`.
 `pnpm-workspace.yaml` enforces the Node/pnpm requirements and permits esbuild’s installation script. Commit `pnpm-lock.yaml` with dependency updates and use `pnpm install --frozen-lockfile` in CI. Build with `pnpm build`; preview the result with `pnpm preview`.
 
 When updating Node, keep `.node-version`, `.nvmrc`, `package.json` and these instructions aligned. Update the `packageManager` field and pnpm engine requirement together when changing pnpm. The CV generator’s ReportLab dependency is separately pinned in `scripts/requirements-cv.txt`.
+
+## Search indexing
+
+Each build generates `/sitemap-index.xml` and its child sitemaps from Astro routes.
+After deployment, submit https://www.nfitton.com/sitemap-index.xml in Google Search Console under **Sitemaps**. The generated `robots.txt` also advertises this URL.
+
+Personalized cards remain accessible by direct link. They use `noindex` and are excluded from the sitemap.
