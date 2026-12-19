@@ -2,12 +2,15 @@
 interface Props {
   title: string;
   description?: string;
+  publishedAt?: Date;
 }
 
 const {
   title,
+  publishedAt,
   description = 'Nicholas Fitton is a senior full-stack engineer with project leadership and engineering management experience. Open to engineering lead roles.',
 } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -17,7 +20,13 @@ const {
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Nicholas Fitton" />
+    <meta property="og:type" content={publishedAt ? 'article' : 'website'} />
+    {publishedAt && (
+      <meta property="article:published_time" content={publishedAt.toISOString()} />
+    )}
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
