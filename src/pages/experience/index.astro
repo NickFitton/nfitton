@@ -1,4 +1,5 @@
 ---
+import Navigation from '../../components/Navigation.astro';
 import Layout from '../../layouts/Layout.astro';
 import Career from '../../components/Career.astro';
 import '../_root.css';
@@ -8,16 +9,15 @@ import '../_root.css';
   title="Engineering experience | Nicholas Fitton"
   description="Explore Nicholas Fitton’s engineering career and education, including payroll integrations at Humaans and leading the Frontend Platforms squad at OVO."
 >
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="profile">
-    <nav class="navigation" aria-label="Main navigation">
-      <a href="/">← Nicholas Fitton</a><a
-        href="/nicholas-fitton-cv.pdf"
-        download>Download CV ↓</a>
-    </nav><main>
+    <Navigation />
+    <main id="main">
       <header class="detail-header">
         <p class="eyebrow">Career & education</p><h1>Experience</h1>
       </header><Career />
     </main><footer class="footer">
+      <a href="/nicholas-fitton-cv.pdf" download>Download CV ↓</a>
       <a href="/#work">Explore selected work →</a><a
         href="mailto:resume@nfitton.com">resume@nfitton.com</a>
     </footer>

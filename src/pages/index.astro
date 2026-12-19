@@ -1,4 +1,5 @@
 ---
+import Navigation from '../components/Navigation.astro';
 import Layout from '../layouts/Layout.astro';
 import Career from '../components/Career.astro';
 import { caseStudies } from '../data/profile';
@@ -11,14 +12,7 @@ import './_root.css';
 >
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="profile">
-    <nav class="navigation" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="Nicholas Fitton home"
-        >nf<span>.</span></a
-      ><div>
-        <a href="#work">Selected work</a><a href="#experience">Experience</a><a
-          href="#contact">Contact ↗</a>
-      </div>
-    </nav>
+    <Navigation />
     <main id="main">
       <header class="hero">
         <p class="eyebrow">

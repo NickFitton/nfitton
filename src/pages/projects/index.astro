@@ -1,4 +1,5 @@
 ---
+import Navigation from '../../components/Navigation.astro';
 import Layout from '../../layouts/Layout.astro';
 import ProjectList from '../../components/ProjectList.astro';
 import '../_root.css';
@@ -10,10 +11,7 @@ import '../_root.css';
 >
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="profile">
-    <nav class="navigation" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="Nicholas Fitton home">nf<span>.</span></a>
-      <div><a href="/">Home</a><a href="mailto:resume@nfitton.com">Contact ↗</a></div>
-    </nav>
+    <Navigation />
     <main id="main" class="detail-header">
       <h1>Projects<span class="accent">.</span></h1>
       <ProjectList heading="h2" />
