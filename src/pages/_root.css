@@ -285,11 +285,13 @@
   font-size: 15px;
 }
 .project-link {
+  display: block;
   color: inherit;
   text-decoration: none;
 }
-.project-link h2 {
-  margin-bottom: 10px;
+.profile .project-link h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
 }
 .project-link h2,
 .project-link h3 {
