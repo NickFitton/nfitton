@@ -5,12 +5,71 @@ summary: I use Electron, React and React Native to start coding tasks on my Mac,
 overview: Loom lets me start a coding task at my desk, answer the agent’s questions from my phone and review the changes in a browser. The agent keeps working on my Mac, where my repositories and provider logins already live.
 tech: I built Loom in TypeScript. The TanStack Start web app and Electron desktop app share React components, while the mobile app uses Expo and React Native. A NestJS API uses Prisma and PostgreSQL to keep chats and jobs in sync. An Electron worker on my Mac picks up jobs and sends progress back.
 diagram:
-  twoWay: true
-  description: Web and mobile clients exchange messages with the NestJS API. The Mac worker claims jobs through the API and reports results back to the clients.
-  nodes:
-    - { icon: devices, title: Web & mobile, detail: React · Expo }
-    - { icon: database, title: Chats & jobs, detail: NestJS · PostgreSQL }
-    - { icon: terminal, title: Mac worker, detail: Electron · Git }
+  groups:
+    - title: Clients and identity
+      flows:
+        - from: "Cloudflare Workers"
+          source: "Static Assets"
+          action: "Web app"
+          to: "Browser"
+          target: "TanStack Start · React"
+        - from: "Web, Expo and Electron"
+          source: "Sign-in screens"
+          action: "Sign-in and tokens"
+          to: "Clerk"
+          target: "Identity provider"
+          twoWay: true
+        - from: "Signed-in clients"
+          source: "Device access tokens"
+          action: "HTTPS · chats and diffs"
+          to: "NestJS API"
+          target: "Google Cloud Run"
+          twoWay: true
+    - title: Jobs and events
+      flows:
+        - from: "GitHub and Linear"
+          source: "Repository and issue events"
+          action: "Webhooks"
+          to: "NestJS API"
+          target: "Trigger matching"
+        - from: "NestJS API"
+          source: "Prisma"
+          action: "SQL · chats and jobs"
+          to: "Cloud SQL"
+          target: "PostgreSQL 16"
+          twoWay: true
+        - from: "Mac worker"
+          source: "Electron · Git worktrees"
+          action: "Job claims and progress"
+          to: "NestJS API"
+          target: "Work queue"
+          twoWay: true
+    - title: Agent execution on macOS
+      flows:
+        - from: "Electron worker"
+          source: "Codex adapter"
+          action: "App-server protocol"
+          to: "OpenAI"
+          target: "Codex"
+          twoWay: true
+        - from: "Electron worker"
+          source: "Agent Client Protocol"
+          action: "ACP sessions"
+          to: "Anthropic"
+          target: "Claude Code"
+          twoWay: true
+        - from: "Electron worker"
+          source: "Agent Client Protocol"
+          action: "ACP sessions"
+          to: "Google"
+          target: "Gemini CLI · Antigravity"
+          twoWay: true
+        - from: "Electron worker"
+          source: "Embedded Pi SDK"
+          action: "Model requests and events"
+          to: "Model providers"
+          target: "API key or OAuth"
+          twoWay: true
 ---
 
 ### Run tasks in parallel

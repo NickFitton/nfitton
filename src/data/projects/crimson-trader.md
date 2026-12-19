@@ -5,12 +5,52 @@ summary: I built a trading map for Crimson Desert that compares prices, traces r
 overview: Crimson Trader helps me plan a profitable wagon trip in Crimson Desert. I choose where to start and how long I have to play. The planner suggests a route, what to buy at each stop and where to sell it.
 tech: Python scripts turn map tiles and trader inventories into a road network and a goods catalogue. A Next.js app uses React and SVG to draw routes over the map. It sends prices and wagon settings to a TypeScript Web Worker so I can keep exploring while the planner compares runs.
 diagram:
-  twoWay: true
-  description: The React app reads the catalogue and roads, saves quotes in the browser and exchanges route requests and suggested runs with a Web Worker.
-  nodes:
-    - { icon: database, title: Roads & prices, detail: JSON · localStorage }
-    - { icon: map, title: Trading map, detail: React · SVG }
-    - { icon: processor, title: Route planner, detail: Web Worker }
+  groups:
+    - title: Map and catalogue
+      flows:
+        - from: "MapGenie"
+          source: "Zoom 16 road tiles"
+          action: "Python road tracing"
+          to: "Road network"
+          target: "JSON paths and distances"
+        - from: "Trader inventories"
+          source: "Stock and price ranges"
+          action: "Python data build"
+          to: "Goods catalogue"
+          target: "JSON trader and item data"
+        - from: "MapGenie"
+          source: "Visible map tiles"
+          action: "Zoom levels 15–17"
+          to: "Next.js app"
+          target: "React map · SVG routes"
+    - title: Browser storage and planning
+      flows:
+        - from: "Game save"
+          source: "Local file import"
+          action: "Price snapshot"
+          to: "Next.js app"
+          target: "Trader quotes"
+        - from: "Next.js app"
+          source: "Quotes and wagon settings"
+          action: "Read and write"
+          to: "localStorage"
+          target: "Browser persistence"
+          twoWay: true
+        - from: "Next.js app"
+          source: "Roads, prices and capacity"
+          action: "postMessage"
+          to: "Web Worker"
+          target: "TypeScript planner"
+        - from: "Beam search"
+          source: "Candidate stop orders"
+          action: "Route and cargo options"
+          to: "Min-cost flow"
+          target: "Slot allocation per leg"
+        - from: "Web Worker"
+          source: "Best run found"
+          action: "postMessage"
+          to: "React itinerary"
+          target: "Stops, loads and profit"
 ---
 
 ### Look up traders and goods

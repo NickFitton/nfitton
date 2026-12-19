@@ -5,12 +5,51 @@ summary: I built a shared recipe book with React, Expo and NestJS so I can find 
 overview: Yara brings recipes from cookbooks, friends and family into one searchable collection. I can look up a dish on my laptop, take a shopping list to the supermarket and follow the recipe on a kitchen display.
 tech: The React web app uses TanStack Start and the React Native app uses Expo. Both share a TypeScript client for the NestJS API, which stores recipes in PostgreSQL. In cook mode, the phone sends the current step to a TypeScript app running on a Google Cast display.
 diagram:
-  twoWay: true
-  description: The web and mobile apps read and save recipes through NestJS. The phone sends steps and timers to the Cast display and receives controls from it.
-  nodes:
-    - { icon: database, title: Recipe library, detail: NestJS · PostgreSQL }
-    - { icon: devices, title: Web & mobile, detail: React · Expo }
-    - { icon: cast, title: Kitchen display, detail: Google Cast }
+  groups:
+    - title: Recipe library
+      flows:
+        - from: "Cloudflare Pages"
+          source: "Static web app"
+          action: "TanStack Start"
+          to: "Browser"
+          target: "React"
+        - from: "Web and Expo clients"
+          source: "Shared TypeScript client"
+          action: "Clerk session tokens"
+          to: "NestJS API"
+          target: "Google Compute Engine"
+        - from: "NestJS API"
+          source: "Recipes and shopping lists"
+          action: "SQL · reads and writes"
+          to: "Cloud SQL"
+          target: "PostgreSQL 17"
+          twoWay: true
+    - title: Cookbook import
+      flows:
+        - from: "Phone or browser"
+          source: "Cookbook photos"
+          action: "Signed PUT requests"
+          to: "Cloud Storage"
+          target: "Quarantine bucket"
+        - from: "Cloud Storage"
+          source: "New image event"
+          action: "Upload notification"
+          to: "Cloud Run"
+          target: "ClamAV scan · JPEG rebuild"
+        - from: "API worker"
+          source: "Clean JPEGs from storage"
+          action: "Images and recipe data"
+          to: "Vertex AI"
+          target: "Gemini 3.5 Flash-Lite"
+          twoWay: true
+    - title: Cooking session
+      flows:
+        - from: "Expo mobile app"
+          source: "Step and timer state"
+          action: "Cast messages and controls"
+          to: "Google Cast"
+          target: "TypeScript Web Receiver"
+          twoWay: true
 ---
 
 ### Scan a cookbook

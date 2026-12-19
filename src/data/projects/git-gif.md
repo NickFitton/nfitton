@@ -5,11 +5,46 @@ summary: I use Astro, TypeScript and FFmpeg compiled to WebAssembly to turn scre
 overview: A pair of screenshots can show a menu open and closed but miss the moment the page jumps. I built Git Gif to turn a short screen recording into a loop that reviewers can watch directly in a pull request.
 tech: Astro serves the page. A TypeScript service loads FFmpeg compiled to WebAssembly and writes the recording into its virtual file system. It reads the finished GIF into a browser Blob for preview and download, then removes the temporary files.
 diagram:
-  description: The Astro interface passes the recording to FFmpeg in the browser. FFmpeg builds a palette and encodes a GIF for local preview and download.
-  nodes:
-    - { icon: video, title: Recording, detail: Astro · TypeScript }
-    - { icon: processor, title: FFmpeg, detail: WebAssembly }
-    - { icon: image, title: Looping GIF, detail: Browser Blob }
+  groups:
+    - title: Asset delivery
+      flows:
+        - from: "Vercel"
+          source: "Astro static site"
+          action: "HTML and scripts"
+          to: "Browser"
+          target: "TypeScript interface"
+        - from: "Vercel"
+          source: "Same-origin assets"
+          action: "FFmpeg JS and Wasm"
+          to: "Browser"
+          target: "FFmpeg runtime"
+    - title: Conversion in the browser
+      flows:
+        - from: "Recording"
+          source: "Local File object"
+          action: "writeFile"
+          to: "FFmpeg"
+          target: "Virtual file system"
+        - from: "Pass 1 · palettegen"
+          source: "Scaled frames · diff mode"
+          action: "Colour palette"
+          to: "palette.png"
+          target: "Temporary file"
+        - from: "Pass 2 · paletteuse"
+          source: "Video and palette"
+          action: "Bayer dithering"
+          to: "FFmpeg"
+          target: "Encoded GIF"
+        - from: "Virtual file system"
+          source: "GIF bytes"
+          action: "readFile"
+          to: "Browser Blob"
+          target: "image/gif"
+        - from: "Browser Blob"
+          source: "GIF bytes"
+          action: "createObjectURL"
+          to: "Preview and download"
+          target: "Object URL · looping GIF"
 ---
 
 ### Convert a recording locally
