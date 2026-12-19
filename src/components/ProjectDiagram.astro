@@ -1,0 +1,84 @@
+---
+const icons = {
+  devices: 'M13 17H2V4h19v4M5 21h7M9 17v4M16 10h6v12h-6z',
+  database: 'M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
+  terminal: 'M2 4h20v16H2zM6 9l3 3-3 3m6 0h5',
+  cast: 'M2 8V4h20v16h-8M2 11a9 9 0 0 1 9 9M2 15a5 5 0 0 1 5 5M2 19v1h1',
+  map: 'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
+  processor: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+  video: 'M2 5h13v14H2zM15 10l7-4v12l-7-4',
+  image: 'M2 3h20v18H2zM2 17l5-5 4 4 5-6 6 7M8 8a1 1 0 1 0 0 .1',
+};
+interface Props {
+  nodes: { icon: keyof typeof icons; title: string; detail: string }[];
+  twoWay?: boolean;
+  description: string;
+}
+const { nodes, twoWay, description } = Astro.props;
+---
+
+<div class="diagram" role="img" aria-label={description}>
+  {nodes.map(({ icon, title, detail }, index) => (
+    <>
+      {index > 0 && (
+        <svg class="arrow" viewBox="0 0 48 16" aria-hidden="true">
+          <path d="M2 8h44m-6-6 6 6-6 6" />
+          {twoWay && <path d="M8 2 2 8l6 6" />}
+        </svg>
+      )}
+      <div class="node">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[icon]} /></svg>
+        <strong>{title}</strong>
+        <span>{detail}</span>
+      </div>
+    </>
+  ))}
+</div>
+
+<style>
+  .diagram {
+    margin: 24px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+  }
+  svg {
+    width: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .arrow { width: 42px; }
+  .node {
+    flex: 1;
+    align-self: stretch;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    padding: 22px 8px;
+    border-radius: 12px;
+    border: 1px solid #53415f;
+    background: linear-gradient(145deg, #2c2236, #1b191e);
+    line-height: 1.4;
+    text-align: center;
+  }
+  strong { margin-top: 6px; color: #f2eff5; }
+  span { font-size: 14px; color: #c9bfd1; }
+  @media (max-width: 720px) {
+    .diagram { flex-direction: column; gap: 4px; }
+    .arrow { width: 32px; height: 32px; transform: rotate(90deg); }
+    .node {
+      grid-template-columns: auto 1fr;
+      justify-items: start;
+      padding: 14px 20px;
+      column-gap: 18px;
+      text-align: left;
+    }
+    .node svg { grid-row: span 2; align-self: center; }
+    strong { margin: 0; }
+  }
+</style>

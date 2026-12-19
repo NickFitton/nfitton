@@ -1,4 +1,5 @@
 ---
+import ProjectDiagram from '../../components/ProjectDiagram.astro';
 import Layout from '../../layouts/Layout.astro';
 import { projects } from '../../data/projects';
 import '../_root.css';
@@ -11,7 +12,7 @@ export function getStaticPaths() {
 }
 
 const { Content, frontmatter } = Astro.props;
-const { name, title, summary, stack, outcome } = frontmatter;
+const { name, title, summary, overview, tech, diagram } = frontmatter;
 ---
 
 <Layout title={`${name} | Nicholas Fitton`} description={summary}>
@@ -24,13 +25,15 @@ const { name, title, summary, stack, outcome } = frontmatter;
     <main id="main">
       <header class="detail-header">
         <a class="text-link" href="/projects/">← Back to projects</a>
-        <p class="eyebrow">Personal project / Technical breakdown</p>
         <h1>{name}: {title}</h1>
-        <p class="detail-copy" style="padding-bottom:0">{summary}</p>
-        <div class="detail-facts"><span>{stack}</span></div>
       </header>
-      <article class="detail-copy project-copy" aria-label={`${name} technical breakdown`}>
-        <p class="outcome"><span>Outcome</span>{outcome}</p>
+      <article class="detail-copy project-copy">
+        <h2>Overview</h2>
+        <p>{overview}</p>
+        <h2>Tech</h2>
+        <p>{tech}</p>
+        <ProjectDiagram {...diagram} />
+        <h2>Features</h2>
         <Content />
       </article>
     </main>
@@ -39,8 +42,14 @@ const { name, title, summary, stack, outcome } = frontmatter;
 </Layout>
 
 <style>
-  .project-copy :global(ul) { padding-left: 1.4em; margin: 18px 0; color: #bbb6c2; }
-  .project-copy :global(li + li) { margin-top: 12px; }
-  .project-copy :global(strong) { color: #e0d8e8; }
-  .project-copy :global(code) { font-size: 0.9em; overflow-wrap: anywhere; color: #e0d8e8; }
+  .detail-header { padding-bottom: 0; }
+  .project-copy h2 {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .project-copy :global(h3) {
+    font-size: 20px;
+    color: var(--accent);
+    margin: 24px 0 8px;
+  }
 </style>

@@ -2,24 +2,30 @@
 name: Git Gif
 title: Showing a UI change in a pull request
 summary: I use Astro, TypeScript and FFmpeg compiled to WebAssembly to turn screen recordings into GIFs for pull requests, directly in the browser.
-stack: Astro · TypeScript · FFmpeg · WebAssembly
-outcome: I can drop in a screen recording, adjust the width and frame rate, then preview and download a looping GIF without uploading the video to a server.
+overview: A pair of screenshots can show a menu open and closed but miss the moment the page jumps. I built Git Gif to turn a short screen recording into a loop that reviewers can watch directly in a pull request.
+tech: Astro serves the page. A TypeScript service loads FFmpeg compiled to WebAssembly and writes the recording into its virtual file system. It reads the finished GIF into a browser Blob for preview and download, then removes the temporary files.
+diagram:
+  description: The Astro interface passes the recording to FFmpeg in the browser. FFmpeg builds a palette and encodes a GIF for local preview and download.
+  nodes:
+    - { icon: video, title: Recording, detail: Astro · TypeScript }
+    - { icon: processor, title: FFmpeg, detail: WebAssembly }
+    - { icon: image, title: Looping GIF, detail: Browser Blob }
 ---
 
-## Showing the interaction
+### Convert a recording locally
 
-A pair of screenshots can show a menu open and closed. They miss the moment the layout jumps as the menu opens. I built [Git Gif](https://git-gif.vercel.app) so I could put that moment directly in a pull request and let a reviewer watch it repeat.
+I drop a video onto the page and the conversion runs in my browser. The recording stays on my device. Git Gif shows when it’s loading FFmpeg and when it’s processing the clip, then reuses the loaded engine for the next recording.
 
-## Running FFmpeg in a browser
+### Adjust size and motion
 
-Astro serves the page and a TypeScript service loads the WebAssembly build of FFmpeg. The initial download is sizeable, so the interface reports loading separately from conversion. The service reuses the loaded instance for subsequent recordings.
+I can increase the width to make small labels readable or raise the frame rate to show the timing of a transition. The defaults are 480 pixels wide and 10 frames per second.
 
-The service writes the video into FFmpeg’s virtual file system. Once conversion finishes, it reads the output into a browser Blob, creates a URL for the preview and download, and removes the temporary files.
+### Keep small changes visible
 
-## Keeping text and motion readable
+A blinking cursor might occupy only a handful of pixels. On the first pass, FFmpeg gives changing pixels extra weight when choosing the colour palette. On the second, it uses Bayer dithering to approximate shades between the available colours.
 
-Width and frame rate solve different problems. If the recording shows a small label changing, I want enough pixels to read it. If it shows a transition, I want enough frames to judge the timing. Git Gif starts at 480 pixels wide and 10 frames per second.
+### Preview and download
 
-I run FFmpeg twice. The first pass scales the frames and builds a colour palette with extra weight on pixels that change. That helps a small moving element compete with a large static background. The second pass applies the palette using Bayer dithering to approximate shades between the available colours.
+I can watch the loop, adjust the settings and convert again before downloading the GIF for a pull request.
 
 [Try Git Gif](https://git-gif.vercel.app) or [read the source on GitHub](https://github.com/NickFitton/git-gif).

@@ -1,25 +1,32 @@
 ---
 name: Crimson Trader
 title: Planning a wagon run in Crimson Desert
-summary: I built a Next.js and Leaflet map to compare in-game prices and work out which goods to carry on each leg of a wagon journey.
-stack: TypeScript · Next.js · React · Leaflet
-outcome: I can enter prices from the game and see where to buy and sell goods, how many to load and how much profit the trip could make.
+summary: I built a trading map for Crimson Desert that compares prices, traces roads and works out what to carry on each leg of a wagon journey.
+overview: Crimson Trader helps me plan a profitable wagon trip in Crimson Desert. I choose where to start and how long I have to play. The planner suggests a route, what to buy at each stop and where to sell it.
+tech: Python scripts turn map tiles and trader inventories into a road network and a goods catalogue. A Next.js app uses React and SVG to draw routes over the map. It sends prices and wagon settings to a TypeScript Web Worker so I can keep exploring while the planner compares runs.
+diagram:
+  twoWay: true
+  description: The React app reads the catalogue and roads, saves quotes in the browser and exchanges route requests and suggested runs with a Web Worker.
+  nodes:
+    - { icon: database, title: Roads & prices, detail: JSON · localStorage }
+    - { icon: map, title: Trading map, detail: React · SVG }
+    - { icon: processor, title: Route planner, detail: Web Worker }
 ---
 
-## From a catalogue to a trade map
+### Look up traders and goods
 
-A list of prices only answers part of the question. A good deal is useful if I can reach the seller, fit the goods in the wagon and visit the buyer afterwards. I use Leaflet to put the traders and routes on the game map and React to keep the plan in sync with my inputs.
+The map covers 153 trading locations across Pywel. I can check what each trader sells, how much they’ll buy and the usual price range. The catalogue lets me start with any of the 68 packaged goods and find its traders.
 
-I assembled a catalogue of 59 packaged goods and 124 vendors from [Crimson Desert Gaming Tools](https://crimsondesert.gaming.tools/items/collectibles/packaged-trade-goods). The data includes stack sizes, inventories and the source for each vendor. I kept unknown stock quantities separate from zero so the planner only pre-fills orders where the catalogue confirms stock.
+### Update prices from a save
 
-## Working with changing prices
+I can enter quotes by hand or preview prices imported from a game save. The browser remembers my entries between sessions. Where a price is missing, I can allow the planner to use a marked estimate and check it in the game before buying.
 
-The catalogue gives me a starting price in Camp Funds. I enter current quotes from the game, including what a trader will pay. The planner compares offers at connected locations and drops deals that would lose money or break even.
+### Plan around travel time
 
-## Making a wagon slot count
+I pick one of 11 Wagon Masters and set my average speed. The planner follows traced roads, flags off-road sections and counts the journey to the first purchase. A time limit filters out runs that would take too long, excluding time spent at stops.
 
-Imagine I can fill my last slot with a shipment from the first stop to the third. I could also take one load to the second stop, sell it and use the same space again. Two smaller profits might beat the single long haul.
+### Make each wagon slot count
 
-I modelled that choice as a minimum-cost flow problem. Each stop is a node. An empty slot can travel to the next stop at zero cost, or carry a stack straight to its buyer at a cost equal to the negative of its profit. Splitting orders into stacks accounts for different capacities and partially filled slots.
+A load bound for the third stop ties up a slot for two legs. Selling at the second stop and filling the slot again might earn more. The planner compares those choices and gives me a loading and unloading plan for each stop.
 
-For a given path, the solver picks a combination of those batches within the wagon’s capacity. The interface groups them back into orders so I can read the result as a loading plan.
+I use beam search to keep promising routes as I add stops. For each route, a minimum-cost flow model assigns cargo to the available slots, accounting for stack sizes and the point where each slot becomes free again.
