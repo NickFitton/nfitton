@@ -6,51 +6,37 @@ overview: Crimson Trader helps me plan a profitable wagon trip in Crimson Desert
 tech: Python scripts turn map tiles and trader inventories into a road network and a goods catalogue. A Next.js app uses React and SVG to draw routes over the map. It sends prices and wagon settings to a TypeScript Web Worker so I can keep exploring while the planner compares runs.
 diagram:
   groups:
-    - title: Map and catalogue
-      flows:
-        - from: "MapGenie"
-          source: "Zoom 16 road tiles"
-          action: "Python road tracing"
-          to: "Road network"
-          target: "JSON paths and distances"
-        - from: "Trader inventories"
-          source: "Stock and price ranges"
-          action: "Python data build"
-          to: "Goods catalogue"
-          target: "JSON trader and item data"
-        - from: "MapGenie"
-          source: "Visible map tiles"
-          action: "Zoom levels 15–17"
-          to: "Next.js app"
-          target: "React map · SVG routes"
-    - title: Browser storage and planning
-      flows:
-        - from: "Game save"
-          source: "Local file import"
-          action: "Price snapshot"
-          to: "Next.js app"
-          target: "Trader quotes"
-        - from: "Next.js app"
-          source: "Quotes and wagon settings"
-          action: "Read and write"
-          to: "localStorage"
-          target: "Browser persistence"
-          twoWay: true
-        - from: "Next.js app"
-          source: "Roads, prices and capacity"
-          action: "postMessage"
-          to: "Web Worker"
-          target: "TypeScript planner"
-        - from: "Beam search"
-          source: "Candidate stop orders"
-          action: "Route and cargo options"
-          to: "Min-cost flow"
-          target: "Slot allocation per leg"
-        - from: "Web Worker"
-          source: "Best run found"
-          action: "postMessage"
-          to: "React itinerary"
-          target: "Stops, loads and profit"
+    - title: Building the trading map
+      description: Python turns MapGenie tiles and inventories into JSON. The React map combines that data with visible tiles. The browser stores quotes and settings locally.
+      rows:
+        - nodes:
+            - ["map", "MapGenie", "Zoom 16 road tiles"]
+            - ["file", "Trader inventories", "Stock and price ranges"]
+        - nodes:
+            - ["data", "Road network", "Paths and distances"]
+            - ["data", "Goods catalogue", "Trader and item data"]
+          links: [["Python road tracing"], ["Python data build"]]
+        - nodes:
+            - ["map", "Next.js trading map", "React · SVG routes · MapGenie tiles at zoom 15–17"]
+          links: [["JSON edges"], ["JSON inventory"]]
+        - nodes:
+            - ["file", "Game save", "Price snapshot"]
+            - ["data", "localStorage", "Browser persistence"]
+          links: [["Local price import", "up"], ["Quotes and settings", "both"]]
+    - title: Route planning in the browser
+      description: The React app sends a request to a worker. Beam search finds routes and minimum-cost flow allocates wagon slots. The worker returns an itinerary.
+      rows:
+        - nodes:
+            - ["app", "React planner", "Roads, prices and wagon capacity"]
+        - nodes:
+            - ["chip", "Web Worker · beam search", "Compare candidate stop orders"]
+          links: [["postMessage"]]
+        - nodes:
+            - ["chip", "Web Worker · min-cost flow", "Assign stacks to wagon slots on each leg"]
+          links: [["Routes and cargo options"]]
+        - nodes:
+            - ["map", "React itinerary", "Stops, loads and estimated profit"]
+          links: [["postMessage"]]
 ---
 
 ### Look up traders and goods

@@ -1,137 +1,87 @@
 ---
-interface Flow {
-  from: string;
-  source: string;
-  action: string;
-  to: string;
-  target: string;
-  twoWay?: boolean;
-}
-
+const icons = {
+  cloud: 'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9Z',
+  app: 'M2 4h20v16H2zM2 9h20M6 6.5h1m3 0h1',
+  data: 'M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
+  terminal: 'M3 5l7 7-7 7m10-1h8',
+  chip: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+  file: 'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6',
+  map: 'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
+  cast: 'M2 8V4h20v16h-8M2 11a9 9 0 0 1 9 9M2 15a5 5 0 0 1 5 5M2 19v1h1',
+};
+type Node = [icon: keyof typeof icons, name: string, detail: string];
+type Link = [label: string, direction?: 'both' | 'up'];
 interface Props {
-  groups: { title: string; flows: Flow[] }[];
+  groups: {
+    title: string;
+    description: string;
+    rows: { nodes: Node[]; links?: Link[] }[];
+  }[];
 }
-
 const { groups } = Astro.props;
 ---
 
 <figure aria-label="Architecture and data flow">
-  {groups.map(({ title, flows }) => (
-    <div class="group">
-      <div class="label">{title}</div>
-      {flows.map(({ from, source, action, to, target, twoWay }) => (
-        <div class="flow">
-          <div class="service">
-            <strong>{from}</strong>
-            <span>{source}</span>
-          </div>
-          <div class="connection">
-            <span>{action}</span>
-            <svg viewBox="0 0 120 12" aria-hidden="true">
-              <path d="M1 6h118m-5-5 5 5-5 5" />
-              {twoWay && <path d="M6 1 1 6l5 5" />}
-            </svg>
-            <span class="direction">{twoWay ? 'in both directions' : 'to'}</span>
-          </div>
-          <div class="service destination">
-            <strong>{to}</strong>
-            <span>{target}</span>
-          </div>
-        </div>
+  {groups.map(({ title, description, rows }) => (
+    <svg viewBox={`0 0 480 ${rows.length * 122 + 12}`} role="img" aria-label={`${title}. ${description}`}>
+      <title>{title}</title>
+      <desc>{description}</desc>
+      <text class="label" x="18" y="29">{title}</text>
+      {rows.map(({ nodes, links }, index) => (
+        <g transform={`translate(16 ${44 + index * 122})`}>
+          {links?.map(([label, direction], i) => (
+            <g transform={`translate(${links.length === 1 ? 64 : 20 + i * 232} 0)`}>
+              <path d="M0 -49V-1" />
+              {direction && <path d="M-4 -43L0 -49L4 -43" />}
+              {direction !== 'up' && <path d="M-4 -7L0 -1L4 -7" />}
+              <text class="link" x="12" y="-20">{label}</text>
+            </g>
+          ))}
+          {nodes.map(([icon, name, detail], i) => (
+            <g transform={`translate(${232 * i} 0)`} class:list={{ service: ['cloud', 'data', 'cast'].includes(icon) }}>
+              <rect width={nodes.length === 1 ? 448 : 216} height="72" rx="9" />
+              <path transform="translate(12 12) scale(.82)" d={icons[icon]} />
+              <text class="name" x="40" y="28">{name}</text>
+              <text class="detail" x="12" y="55">{detail}</text>
+            </g>
+          ))}
+        </g>
       ))}
-    </div>
+    </svg>
   ))}
 </figure>
 
 <style>
   figure {
-    margin: 28px 0;
-    border: 1px solid #44394e;
-    border-radius: 14px;
-    background: #19171c;
-    line-height: 1.4;
-  }
-  .group {
-    padding: 20px;
-  }
-  .group + .group {
-    border-top: 1px solid #44394e;
-  }
-  .label {
-    color: var(--accent);
-    font: 600 12px/1.5 ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  .flow {
+    margin: 26px 0;
     display: grid;
-    grid-template-columns: 1fr 24% 1fr;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .service {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 12px 16px;
-    background: #2a2232;
-    border: 1px solid #514060;
-    border-radius: 8px;
-    color: #cfc5d7;
-    font-size: 14px;
-  }
-  .destination {
-    background: #1c2829;
-    border-color: #354c4e;
-    color: #b9d3d0;
-  }
-  strong {
-    color: #f2eff5;
-    font-size: 16px;
-    margin-bottom: 3px;
-  }
-  .connection {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: #d1c8da;
-    font-size: 13px;
-    text-align: center;
+    gap: 16px;
+    max-width: 620px;
   }
   svg {
-    width: 88%;
-    stroke: var(--accent);
-    stroke-width: 1.5;
+    width: 100%;
+    background: #19171c;
+    border: 1px solid #44394e;
+    border-radius: 14px;
+    color: var(--accent);
+  }
+  path {
     fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
   }
-  .direction {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+  rect { fill: #2a2232; stroke: #58446a; }
+  .service { color: #82d8c9; }
+  .service rect { fill: #1c2b2b; stroke: #38605c; }
+  .label {
+    fill: currentColor;
+    font: 600 14px monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
   }
-  @media (max-width: 640px) {
-    .group { padding: 16px; }
-    .flow {
-      grid-template-columns: 1fr;
-      gap: 0;
-      margin-top: 18px;
-    }
-    .service { padding: 10px 14px; }
-    .connection {
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      min-height: 44px;
-      text-align: left;
-      padding-right: 8px;
-    }
-    svg {
-      flex: 0 0 32px;
-      margin: 0 8px;
-      transform: rotate(90deg) scaleY(3);
-    }
-  }
+  .name { fill: #faf7ff; font: bold 18px Arial, sans-serif; }
+  .detail, .link { fill: #dbd5e3; font: 16px Arial, sans-serif; }
+  .link { fill: #cbbed7; }
 </style>

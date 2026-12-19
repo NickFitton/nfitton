@@ -7,49 +7,42 @@ tech: The React web app uses TanStack Start and the React Native app uses Expo. 
 diagram:
   groups:
     - title: Recipe library
-      flows:
-        - from: "Cloudflare Pages"
-          source: "Static web app"
-          action: "TanStack Start"
-          to: "Browser"
-          target: "React"
-        - from: "Web and Expo clients"
-          source: "Shared TypeScript client"
-          action: "Clerk session tokens"
-          to: "NestJS API"
-          target: "Google Compute Engine"
-        - from: "NestJS API"
-          source: "Recipes and shopping lists"
-          action: "SQL · reads and writes"
-          to: "Cloud SQL"
-          target: "PostgreSQL 17"
-          twoWay: true
+      description: Cloudflare Pages serves the web app. The API receives authenticated requests and stores recipes in PostgreSQL.
+      rows:
+        - nodes:
+            - ["app", "React web app", "Cloudflare Pages"]
+            - ["app", "Expo", "React Native"]
+        - nodes:
+            - ["cloud", "NestJS on Compute Engine", "Recipes, revisions and personal shopping lists"]
+          links: [["Clerk JWT · HTTPS", "both"], ["Clerk JWT · HTTPS", "both"]]
+        - nodes:
+            - ["data", "Cloud SQL", "PostgreSQL 17"]
+          links: [["SQL", "both"]]
+    - title: Cook mode
+      description: The Expo app sends steps and timers to a Google Cast display, which can send touch controls back.
+      rows:
+        - nodes:
+            - ["app", "Expo cook mode", "The phone owns the current step and timer"]
+        - nodes:
+            - ["cast", "Google Cast", "TypeScript Web Receiver on the kitchen display"]
+          links: [["Step updates and touch controls", "both"]]
     - title: Cookbook import
-      flows:
-        - from: "Phone or browser"
-          source: "Cookbook photos"
-          action: "Signed PUT requests"
-          to: "Cloud Storage"
-          target: "Quarantine bucket"
-        - from: "Cloud Storage"
-          source: "New image event"
-          action: "Upload notification"
-          to: "Cloud Run"
-          target: "ClamAV scan · JPEG rebuild"
-        - from: "API worker"
-          source: "Clean JPEGs from storage"
-          action: "Images and recipe data"
-          to: "Vertex AI"
-          target: "Gemini 3.5 Flash-Lite"
-          twoWay: true
-    - title: Cooking session
-      flows:
-        - from: "Expo mobile app"
-          source: "Step and timer state"
-          action: "Cast messages and controls"
-          to: "Google Cast"
-          target: "TypeScript Web Receiver"
-          twoWay: true
+      description: The app uploads photos to Cloud Storage. A Cloud Run service scans them and rebuilds each JPEG. The API worker uses Gemini to extract a recipe for review.
+      rows:
+        - nodes:
+            - ["app", "Phone or browser", "Cookbook photos"]
+        - nodes:
+            - ["cloud", "Cloud Storage", "Quarantine bucket"]
+          links: [["Signed PUT requests"]]
+        - nodes:
+            - ["chip", "Cloud Run", "ClamAV scan and JPEG rebuild"]
+          links: [["Upload notification"]]
+        - nodes:
+            - ["terminal", "API worker", "Validates ingredients and flags issues for review"]
+          links: [["Clean images via Cloud Storage"]]
+        - nodes:
+            - ["cloud", "Vertex AI", "Gemini 3.5 Flash-Lite"]
+          links: [["Page images and structured recipe data", "both"]]
 ---
 
 ### Scan a cookbook

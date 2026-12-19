@@ -6,45 +6,30 @@ overview: A pair of screenshots can show a menu open and closed but miss the mom
 tech: Astro serves the page. A TypeScript service loads FFmpeg compiled to WebAssembly and writes the recording into its virtual file system. It reads the finished GIF into a browser Blob for preview and download, then removes the temporary files.
 diagram:
   groups:
-    - title: Asset delivery
-      flows:
-        - from: "Vercel"
-          source: "Astro static site"
-          action: "HTML and scripts"
-          to: "Browser"
-          target: "TypeScript interface"
-        - from: "Vercel"
-          source: "Same-origin assets"
-          action: "FFmpeg JS and Wasm"
-          to: "Browser"
-          target: "FFmpeg runtime"
-    - title: Conversion in the browser
-      flows:
-        - from: "Recording"
-          source: "Local File object"
-          action: "writeFile"
-          to: "FFmpeg"
-          target: "Virtual file system"
-        - from: "Pass 1 · palettegen"
-          source: "Scaled frames · diff mode"
-          action: "Colour palette"
-          to: "palette.png"
-          target: "Temporary file"
-        - from: "Pass 2 · paletteuse"
-          source: "Video and palette"
-          action: "Bayer dithering"
-          to: "FFmpeg"
-          target: "Encoded GIF"
-        - from: "Virtual file system"
-          source: "GIF bytes"
-          action: "readFile"
-          to: "Browser Blob"
-          target: "image/gif"
-        - from: "Browser Blob"
-          source: "GIF bytes"
-          action: "createObjectURL"
-          to: "Preview and download"
-          target: "Object URL · looping GIF"
+    - title: Delivery and local conversion
+      description: Vercel delivers the app and FFmpeg. The local recording enters the virtual file system. FFmpeg generates a palette, uses it to encode a GIF and returns the bytes for preview and download.
+      rows:
+        - nodes:
+            - ["cloud", "Vercel", "Astro site and same-origin FFmpeg assets"]
+        - nodes:
+            - ["app", "Browser", "TypeScript interface"]
+            - ["chip", "FFmpeg runtime", "WebAssembly"]
+          links: [["HTML and scripts"], ["JS and Wasm"]]
+        - nodes:
+            - ["data", "Virtual file system", "Local recording · no video upload"]
+          links: [["File · writeFile"], ["Wasm file access", "both"]]
+        - nodes:
+            - ["chip", "Pass 1 · palettegen", "Weight changing pixels with stats_mode=diff"]
+          links: [["Scaled frames"]]
+        - nodes:
+            - ["chip", "Pass 2 · paletteuse", "Apply Bayer dithering and encode the GIF"]
+          links: [["palette.png and the source video"]]
+        - nodes:
+            - ["file", "Browser Blob", "image/gif"]
+          links: [["readFile · GIF bytes"]]
+        - nodes:
+            - ["app", "Preview and download", "Looping GIF · temporary files removed"]
+          links: [["URL.createObjectURL"]]
 ---
 
 ### Convert a recording locally
