@@ -1,0 +1,18 @@
+---
+import { projects } from '../data/projects';
+
+interface Props {
+  heading: 'h2' | 'h3';
+}
+
+const { heading: Heading } = Astro.props;
+---
+
+<div class="capability-grid">
+  {projects.map(({ slug, frontmatter: { name, summary } }) => (
+    <a class="project-link" href={`/projects/${slug}/`}>
+      <Heading>{name}</Heading>
+      <p>{summary}</p>
+    </a>
+  ))}
+</div>

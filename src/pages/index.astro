@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Career from '../components/Career.astro';
 import { caseStudies } from '../data/profile';
-import { projects } from '../data/projects';
+import ProjectList from '../components/ProjectList.astro';
 import './_root.css';
 ---
 
@@ -140,14 +140,7 @@ import './_root.css';
       </section>
       <section id="projects" class="section capabilities" aria-labelledby="projects-title">
         <h2 id="projects-title">Projects & interests</h2>
-        <div class="capability-grid">
-          {projects.map(({ slug, frontmatter: { name, summary } }) => (
-            <a class="project-link" href={`/projects/${slug}/`}>
-              <h3>{name}</h3>
-              <p>{summary}</p>
-            </a>
-          ))}
-        </div>
+        <ProjectList heading="h3" />
       </section>
       <section id="contact" class="contact section">
         <h2>Contact</h2><p>

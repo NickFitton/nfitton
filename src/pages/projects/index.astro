@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import '../_root.css';
+---
+
+<Layout
+  title="Projects | Nicholas Fitton"
+  description="Explore Nicholas Fitton’s personal projects and their technical breakdowns."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="profile">
+    <nav class="navigation" aria-label="Main navigation">
+      <a class="wordmark" href="/" aria-label="Nicholas Fitton home">nf<span>.</span></a>
+      <div><a href="/">Home</a><a href="mailto:resume@nfitton.com">Contact ↗</a></div>
+    </nav>
+    <main id="main" class="detail-header">
+      <h1>Projects<span class="accent">.</span></h1>
+      <ProjectList heading="h2" />
+    </main>
+    <footer class="footer">
+      <a href="/">← Back to home</a>
+      <a href="/nicholas-fitton-cv.pdf" download>Download CV ↓</a>
+    </footer>
+  </div>
+</Layout>
