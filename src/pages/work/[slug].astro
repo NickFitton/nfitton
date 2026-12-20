@@ -1,4 +1,5 @@
 ---
+import Navigation from '../../components/Navigation.astro';
 import Layout from '../../layouts/Layout.astro';
 import { caseStudies } from '../../data/profile';
 import '../_root.css';
@@ -14,14 +15,8 @@ const { study } = Astro.props;
 <Layout title={`${study.title} | Nicholas Fitton`} description={study.summary}>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="profile">
-    <nav class="navigation" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="Nicholas Fitton home"
-        >nf<span>.</span></a
-      ><div>
-        <a href="/#work">All selected work</a><a
-          href="mailto:resume@nfitton.com">Contact ↗</a>
-      </div>
-    </nav><main id="main">
+    <Navigation />
+    <main id="main">
       <header class="detail-header">
         <a class="text-link" href="/#work">← Back to selected work</a><p
           class="eyebrow"

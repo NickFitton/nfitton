@@ -2,72 +2,57 @@
 name: Loom
 title: Coding agents I can manage from anywhere
 summary: I use Electron, React and React Native to start coding tasks on my Mac, switch between AI providers and review changes from my phone or browser.
-stack: TypeScript · Electron · TanStack Start · Expo · NestJS · PostgreSQL
-outcome: Loom runs agents from five harnesses through one worker on macOS. I can follow and review their work from the web, Android or another desktop. About 360 commits over two months (5 October to 27 November 2026) took it from an empty repository to signed macOS releases, an Android build and an on-demand release pipeline.
+overview: Loom lets me start a coding task at my desk, answer the agent’s questions from my phone and review the changes in a browser. The agent keeps working on my Mac, where my repositories and provider logins already live.
+tech: I built Loom in TypeScript. The TanStack Start web app and Electron desktop app share React components, while the mobile app uses Expo and React Native. A NestJS API uses Prisma and PostgreSQL to keep chats and jobs in sync. An Electron worker on my Mac picks up jobs and sends progress back.
+diagram:
+  groups:
+    - title: From chat to worktree
+      description: Cloudflare serves the web client. Clerk authenticates users. Webhooks and device requests reach NestJS, which stores jobs in PostgreSQL. Electron claims work and reports progress.
+      rows:
+        - nodes:
+            - ["cloud", "Cloudflare Workers", "Static web assets"]
+            - ["cloud", "Clerk", "Identity provider"]
+        - nodes:
+            - ["app", "Loom clients", "React web app · Expo mobile app · Electron"]
+          links: [["TanStack Start"], ["Sign-in and tokens", "both"]]
+        - nodes:
+            - ["cloud", "NestJS on Cloud Run", "Job queue · GitHub and Linear webhook triggers"]
+          links: [["HTTPS · device JWT, chats and diffs", "both"]]
+        - nodes:
+            - ["data", "Cloud SQL", "PostgreSQL 16"]
+            - ["terminal", "Mac worker", "Electron · worktrees"]
+          links: [["Prisma · SQL", "both"], ["Claim jobs · report", "both"]]
+    - title: Local agent processes
+      description: The Electron worker uses the Codex app-server protocol, ACP for Claude Code and Google agents, and the embedded Pi SDK for other model providers.
+      rows:
+        - nodes:
+            - ["chip", "OpenAI", "Codex"]
+            - ["chip", "Anthropic", "Claude Code"]
+        - nodes:
+            - ["terminal", "Electron worker on macOS", "Local Git worktrees · Agent Client Protocol (ACP)"]
+          links: [["App-server", "both"], ["ACP", "both"]]
+        - nodes:
+            - ["chip", "Google", "Gemini CLI · Antigravity"]
+            - ["chip", "Model APIs", "API key or OAuth"]
+          links: [["ACP", "both"], ["Pi SDK", "both"]]
 ---
 
-## The problem
+### Run tasks in parallel
 
-Coding agents are good at long-running work, but they run in a terminal on one machine. If I start a task at my desk, I can’t check on it, answer a question or review the result from my phone. Hosted agent services solve that, but they need my repositories and provider credentials in someone else’s cloud.
+Each project chat gets its own Git branch and worktree. I can leave one agent implementing a feature while another investigates a bug in the same repository. For a quick question that needs no code, a general chat runs in a temporary folder.
 
-I wanted the reverse: agents that keep running on my Mac with my existing logins, and a thin, account-scoped server that only coordinates work.
+### Choose an agent
 
-## Actors and observers
+I can run Codex, Claude Code, Gemini CLI, Antigravity or the Pi SDK. Loom translates their different streams of events into one transcript, so I can compare tool calls and usage across providers. If I’m waiting for a quota to reset, I can queue a prompt and choose the model when I’m ready to start.
 
-Each enrolled device is either an **actor** or an **observer**.
+### Start work from an issue
 
-- The **actor** is the Electron desktop app. It owns the repository checkouts, the provider credentials and the agent processes. Each chat gets its own Git worktree and branch, so parallel tasks don’t trample each other.
-- **Observers** are the web app, the Expo mobile app and other desktops. They create chats, send messages and images, watch progress, and review diffs.
-- The **API** (NestJS, Prisma, PostgreSQL) holds accounts, devices, projects, chats and a job queue. It never sees provider credentials: they stay in Electron `safeStorage` on the actor and fail closed if protected storage is unavailable. Only allowlisted metadata, such as model lists and quota percentages, is uploaded.
+I can set a trigger for an event such as a Linear issue being assigned to me or a comment on a GitHub issue. The trigger can queue a chat for review or start an agent straight away.
 
-Clerk handles sign-in. Each device then gets its own access and refresh JWTs, bound to a credential generation that is checked against the database on every request. Deleting a device revokes it immediately.
+### Delegate part of a task
 
-## One worker, many agent harnesses
+An agent can open child chats for independent pieces of work. I can see each child’s progress, answer its questions and resume an interrupted run. The parent collects the results in the original conversation.
 
-I didn’t want to tie Loom to a single vendor, so the worker reports work through a small harness seam: a common set of session events that each backend maps its own stream onto.
+### Review changes away from my desk
 
-- **Pi SDK** is embedded for API-key and OAuth providers.
-- **Claude Code**, **Gemini CLI** and **Antigravity** run over the [Agent Client Protocol](https://agentclientprotocol.com).
-- **Codex** runs over its own app-server protocol, which exposes typed approvals and rate limits.
-
-Loom never installs or signs in to these CLIs; it uses the user’s existing login. Transcripts, tool calls, images, titles and usage are produced by the same worker code whichever harness runs. Loom’s own tools are provided to every harness: MCP-over-ACP for Claude Code, a token-protected local MCP server for the Google CLIs and dynamic tools for Codex.
-
-- `ask_user` lets an agent ask numbered questions. Answers are batched and sent back in one message, so the agent isn’t interrupted for each one.
-- `submit_image` lets an agent share screenshots and GIFs in the chat.
-- `loom_agents` lets an agent delegate work to subagents.
-
-## Making work survive real networks
-
-Laptops sleep, phones lose signal and responses get lost. Much of the engineering went into making each step safe to retry:
-
-- **Job queue with fencing.** The actor claims jobs from PostgreSQL. Restarts and handovers are fenced, so a late report from a superseded run can’t overwrite newer state.
-- **Local report outbox.** The actor writes progress snapshots to disk atomically before publishing them, so work completed offline is delivered in order once the actor reconnects.
-- **Two-phase credential rotation.** A refresh stages a new token pair, the client saves it durably and then confirms it. A lost response can be retried without stranding the device. In the browser, IndexedDB, Web Locks and BroadcastChannel coordinate this across tabs.
-- **Transactional push outbox.** Android notifications are queued in the same transaction that completes a chat, the same pattern I used for [audit logging at Humaans](/work/reliable-audit-events/).
-
-## Subagents with real limits
-
-Any agent can spawn, list, wait for and resume child agents, up to two levels deep, on the same worktree. Children are ordinary durable chats, so an interrupted task is resumed in its original conversation rather than replaced. Submission IDs make retries idempotent.
-
-Depth, lifetime and per-minute quotas are enforced by row locks taken in a consistent order. I verified the risky interleavings, such as archiving a parent while its child is being claimed, with coordinated PostgreSQL tests. These tests wait until the database shows a transaction blocked instead of using sleeps, so they don’t flake.
-
-## One UI across three platforms
-
-All pages live in a shared `packages/ui` library, built from shadcn components and developed in Storybook. The web app (TanStack Start) and the Electron renderer use the same pages; the Expo app has native screens with the same flows. These include an inbox of agent activity, project and branch selection, model and effort choice, Markdown transcripts, image galleries, diff review with line and range comments, and provider quota and usage dashboards.
-
-## Shipping it
-
-- **Infrastructure as code.** Terraform provisions Cloud Run, Cloud SQL, Secret Manager and Artifact Registry on GCP; the web app is served as Cloudflare static assets. It costs about $20 a month.
-- **On-demand releases.** A GitHub Actions workflow uses Turborepo hashes to deploy only what changed. It runs migrations as a Cloud Run job, checks the API before publishing the web app and keeps a success record per stage, so a failed release can simply be rerun. GitHub authenticates to GCP with Workload Identity Federation, so there are no stored keys.
-- **Signed desktop builds.** The macOS app is signed with a Developer ID, notarised, stapled and updated in place.
-- **Mobile delivery.** Expo’s native fingerprint decides between a new signed APK, an over-the-air update or nothing. Android is released; iOS remains development-only.
-
-Some installed-Mac and real-device acceptance checks are still pending.
-
-## What I’d highlight
-
-- **Trust boundaries first.** Keeping credentials and code on the actor shaped every API, from device enrolment to quota reporting.
-- **Design for retries.** Idempotency keys, generation fences and outboxes turned flaky networks and sleeping laptops into routine cases.
-- **Write the decisions down.** Research notes, audits and runbooks live beside the code, so each feature’s reasoning and recovery steps are recorded.
-
-**Stack** TypeScript · React · TanStack Start · Electron · Expo / React Native · NestJS · Prisma · PostgreSQL · Clerk · Turborepo · Storybook · Terraform · Google Cloud Run · Cloudflare · GitHub Actions
+I can reply to several questions together, inspect screenshots and GIFs, and leave comments on specific lines of a diff. If my Mac loses its connection, it saves progress to disk and sends the updates in order when it reconnects.

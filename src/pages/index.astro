@@ -1,8 +1,9 @@
 ---
+import Navigation from '../components/Navigation.astro';
 import Layout from '../layouts/Layout.astro';
 import Career from '../components/Career.astro';
 import { caseStudies } from '../data/profile';
-import { projects } from '../data/projects';
+import ProjectList from '../components/ProjectList.astro';
 import './_root.css';
 ---
 
@@ -11,14 +12,7 @@ import './_root.css';
 >
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="profile">
-    <nav class="navigation" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="Nicholas Fitton home"
-        >nf<span>.</span></a
-      ><div>
-        <a href="#work">Selected work</a><a href="#experience">Experience</a><a
-          href="#contact">Contact ↗</a>
-      </div>
-    </nav>
+    <Navigation />
     <main id="main">
       <header class="hero">
         <p class="eyebrow">
@@ -140,14 +134,7 @@ import './_root.css';
       </section>
       <section id="projects" class="section capabilities" aria-labelledby="projects-title">
         <h2 id="projects-title">Projects & interests</h2>
-        <div class="capability-grid">
-          {projects.map(({ slug, frontmatter: { name, summary } }) => (
-            <a class="project-link" href={`/projects/${slug}/`}>
-              <h3>{name}</h3>
-              <p>{summary}</p>
-            </a>
-          ))}
-        </div>
+        <ProjectList heading="h3" grid />
       </section>
       <section id="contact" class="contact section">
         <h2>Contact</h2><p>

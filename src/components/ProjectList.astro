@@ -1,0 +1,38 @@
+---
+import { projects } from '../data/projects';
+
+interface Props {
+  heading: 'h2' | 'h3';
+  grid?: boolean;
+}
+
+const { heading: Heading, grid = false } = Astro.props;
+---
+
+<ul class={grid ? 'capability-grid' : 'project-list'}>
+  {projects.map(({ slug, frontmatter: { name, summary } }) => (
+    <li>
+      <a class="project-link" href={`/projects/${slug}/`}>
+        <Heading>{name}</Heading>
+        <p>{summary}</p>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 0;
+  }
+  .project-list li {
+    border-top: 1px solid var(--line);
+  }
+  .project-list a {
+    padding: 24px 0;
+  }
+  .project-list p {
+    max-width: 740px;
+  }
+</style>
