@@ -41,6 +41,8 @@ const { name, title, summary, overview, tech, diagram } = frontmatter;
 
 <style>
   .detail-header { padding-bottom: 0; }
+  .project-copy { max-width: none; }
+  .project-copy > :global(:not(figure)) { max-width: 740px; }
   .project-copy h2 {
     padding-top: 24px;
     border-top: 1px solid var(--line);

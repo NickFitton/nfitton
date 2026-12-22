@@ -53,12 +53,22 @@ const { groups } = Astro.props;
 
 <style>
   figure {
-    margin: 26px 0;
-    display: grid;
-    gap: 16px;
-    max-width: 620px;
+    --diagram-width: 440px;
+    margin: 26px 0 10px;
+    max-width: var(--diagram-width);
+  }
+  @media (min-width: 860px) {
+    figure {
+      --diagram-width: clamp(400px, 23vw, 500px);
+      columns: 2;
+      column-gap: 16px;
+      max-width: calc(2 * var(--diagram-width) + 16px);
+    }
   }
   svg {
+    display: block;
+    margin-bottom: 16px;
+    break-inside: avoid;
     width: 100%;
     background: #19171c;
     border: 1px solid #44394e;
